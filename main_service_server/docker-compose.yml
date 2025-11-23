@@ -1,0 +1,20 @@
+services:
+  web:
+    image: nginx:alpine
+    container_name: {SERVICE_NAME}
+    restart: unless-stopped
+    volumes:
+      - ./html:/usr/share/nginx/html:ro
+    networks:
+      - traefik-public
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.{SERVICE_NAME}.rule=Host(`{SERVICE_DOMAIN}.com`)"
+      - "traefik.http.routers.{SERVICE_NAME}.entrypoints=websecure"
+      - "traefik.http.routers.{SERVICE_NAME}.tls=true"
+      - "traefik.http.routers.{SERVICE_NAME}.tls.certresolver=letsencrypt"
+      - "traefik.http.services.{SERVICE_NAME}.loadbalancer.server.port=80"
+
+networks:
+  traefik-public:
+    external: true
